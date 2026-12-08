@@ -69,7 +69,7 @@ export default function AutoTidy({ tidy, onChange, locked }: Props) {
           from the GPS positions and their times. Each stop is straightened: its points move onto a straight line from
           where the stop began to where it ended. &ldquo;Crop to when you were moving&rdquo; cuts off the standing still
           before you set off and after you arrived. Nothing else in the file changes. The changed areas are circled in
-          blue on the map. Tune the sliders if it finds too much or too little.
+          green on the map. Tune the sliders if it finds too much or too little.
         </p>
       )}
       {tidy.on && (

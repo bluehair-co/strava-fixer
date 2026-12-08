@@ -40,7 +40,8 @@ const COLORS = {
   selected: "#1a73e8",
   added: "#0b8043",
   cropped: "#80868b",
-  highlight: "#1a73e8",
+  // Green, unlike the blue selection; brighter than the darker green of added points.
+  highlight: "#00c853",
 };
 
 /** A circle (centre and radius in metres) around the points from..to, or null if none has a position. */
@@ -204,19 +205,6 @@ export default function MapView({ original, points, selection, crop = NO_CROP, h
     layers.clearLayers();
 
     L.polyline(toLatLngs(original), { color: COLORS.original, weight: 3, dashArray: "4 6" }).addTo(layers);
-    // Circle the areas that were changed automatically (behind the points, so they stay clickable).
-    for (const h of highlights ?? []) {
-      const c = circleAround(highlightPoints ?? points, h.from, h.to);
-      if (!c) continue;
-      L.circle(c.centre, {
-        radius: c.radius,
-        color: COLORS.highlight,
-        weight: 2,
-        fillColor: COLORS.highlight,
-        fillOpacity: 0.08,
-        interactive: false,
-      }).addTo(layers);
-    }
     // The parts cropped off are grey; the part that's kept is orange.
     const [first, last] = keptRange(points, crop) ?? [points.length, points.length - 1];
     const cut = { color: COLORS.cropped, weight: 3, opacity: 0.6 };
@@ -280,6 +268,20 @@ export default function MapView({ original, points, selection, crop = NO_CROP, h
         document.addEventListener("mouseup", onMouseUp);
       });
     });
+
+    // Circle the areas that were changed automatically (on top of the points so they show clearly; not clickable, so the points underneath still are).
+    for (const h of highlights ?? []) {
+      const c = circleAround(highlightPoints ?? points, h.from, h.to);
+      if (!c) continue;
+      L.circle(c.centre, {
+        radius: c.radius,
+        color: COLORS.highlight,
+        weight: 2,
+        fillColor: COLORS.highlight,
+        fillOpacity: 0.08,
+        interactive: false,
+      }).addTo(layers);
+    }
   }, [original, points, selection, locked, crop, highlights, highlightPoints]);
 
   return <div ref={containerRef} style={{ height: "100%", width: "100%" }} />;

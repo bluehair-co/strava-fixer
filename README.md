@@ -49,7 +49,7 @@ every other recorded value are kept exactly as they were.
      to when you were moving**, on by default) cut off the standing still
      at the start and end. Two sliders tune what counts as standing still,
      and every change shows on the map straight away, with the changed
-     areas circled in blue. The **i** button explains how it works.
+     areas circled in green. The **i** button explains how it works.
    - **Undo** and **Reset** take changes back.
 3. **Download fixed file.** The new total distance is shown above the map.
    Before downloading, the app checks that nothing but GPS positions,
