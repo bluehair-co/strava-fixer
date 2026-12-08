@@ -17,6 +17,10 @@ interface Props {
   selection: Selection | null;
   /** Points outside the crop are drawn greyed out. */
   crop?: Crop;
+  /** Areas (point ranges) to circle in blue, e.g. what tidying up changed. */
+  highlights?: Selection[];
+  /** The positions to circle for `highlights` (defaults to `points`). */
+  highlightPoints?: TrackPoint[];
   onSelect: (index: number, extend: boolean) => void;
   /** Called after shift+dragging a box: the first and last point inside it. */
   onBoxSelect: (from: number, to: number) => void;
@@ -30,13 +34,27 @@ interface Props {
 }
 
 const COLORS = {
-  original: "#9aa0a6",
+  original: "#1a73e8",
   track: "#fc4c02",
   point: "#fc4c02",
   selected: "#1a73e8",
   added: "#0b8043",
   cropped: "#80868b",
+  highlight: "#1a73e8",
 };
+
+/** A circle (centre and radius in metres) around the points from..to, or null if none has a position. */
+function circleAround(points: TrackPoint[], from: number, to: number): { centre: L.LatLng; radius: number } | null {
+  const pts = points
+    .slice(Math.min(from, to), Math.max(from, to) + 1)
+    .filter((p) => p.lat !== null && p.lon !== null)
+    .map((p) => L.latLng(p.lat!, p.lon!));
+  if (!pts.length) return null;
+  const centre = L.latLngBounds(pts).getCenter();
+  const radius = Math.max(...pts.map((p) => centre.distanceTo(p)));
+  // A little room around the points, and never so small it's hard to see.
+  return { centre, radius: Math.max(radius * 1.15, 15) };
+}
 
 /** How close (in screen pixels) a press must be to a point to count as on it. */
 const HIT_RADIUS_PX = 8;
@@ -72,7 +90,7 @@ function nearestStretch(map: L.Map, points: TrackPoint[], at: L.Point): number {
   return best;
 }
 
-export default function MapView({ original, points, selection, crop = NO_CROP, onSelect, onBoxSelect, onMove, addMode = false, onInsert, locked = false }: Props) {
+export default function MapView({ original, points, selection, crop = NO_CROP, highlights, highlightPoints, onSelect, onBoxSelect, onMove, addMode = false, onInsert, locked = false }: Props) {
   const containerRef = useRef<HTMLDivElement>(null);
   const mapRef = useRef<L.Map | null>(null);
   const layersRef = useRef<L.LayerGroup | null>(null);
@@ -99,6 +117,8 @@ export default function MapView({ original, points, selection, crop = NO_CROP, o
     const map = L.map(containerRef.current, { preferCanvas: true, boxZoom: false });
     L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {
       maxZoom: 19,
+      // Grey tiles (see globals.css), so the blue original and orange fixed track stand out.
+      className: "grey-tiles",
       attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors',
     }).addTo(map);
     const valid = original.filter((p) => p.lat !== null && p.lon !== null) as { lat: number; lon: number }[];
@@ -184,6 +204,19 @@ export default function MapView({ original, points, selection, crop = NO_CROP, o
     layers.clearLayers();
 
     L.polyline(toLatLngs(original), { color: COLORS.original, weight: 3, dashArray: "4 6" }).addTo(layers);
+    // Circle the areas that were changed automatically (behind the points, so they stay clickable).
+    for (const h of highlights ?? []) {
+      const c = circleAround(highlightPoints ?? points, h.from, h.to);
+      if (!c) continue;
+      L.circle(c.centre, {
+        radius: c.radius,
+        color: COLORS.highlight,
+        weight: 2,
+        fillColor: COLORS.highlight,
+        fillOpacity: 0.08,
+        interactive: false,
+      }).addTo(layers);
+    }
     // The parts cropped off are grey; the part that's kept is orange.
     const [first, last] = keptRange(points, crop) ?? [points.length, points.length - 1];
     const cut = { color: COLORS.cropped, weight: 3, opacity: 0.6 };
@@ -247,7 +280,7 @@ export default function MapView({ original, points, selection, crop = NO_CROP, o
         document.addEventListener("mouseup", onMouseUp);
       });
     });
-  }, [original, points, selection, locked, crop]);
+  }, [original, points, selection, locked, crop, highlights, highlightPoints]);
 
   return <div ref={containerRef} style={{ height: "100%", width: "100%" }} />;
 }

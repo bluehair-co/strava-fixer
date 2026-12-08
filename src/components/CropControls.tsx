@@ -18,7 +18,8 @@ function duration(ms: number): string {
 }
 
 /**
- * Two sliders that set where the activity starts and ends. Everything
+ * One slider with a handle at each end that sets where the activity starts
+ * and ends. Everything
  * recorded before the start or after the end is cut off when downloading.
  */
 export default function CropControls({ times, crop, onChange }: Props) {
@@ -39,13 +40,19 @@ export default function CropControls({ times, crop, onChange }: Props) {
     onChange({ ...crop, end: k >= last ? null : timed[k] });
   };
 
+  const pct = (i: number) => `${(i / last) * 100}%`;
+
   return (
     <section className={styles.crop} aria-label="Crop the activity">
       <strong>Crop</strong>
-      <label>
-        <span>
-          Start <b>{clock(timed[startIdx])}</b>
-        </span>
+      <span className={styles.cropTime}>
+        Start <b>{clock(timed[startIdx])}</b>
+      </span>
+      {/* Two sliders on one track: the left handle is the start, the right handle the end. */}
+      <div
+        className={styles.rangeTrack}
+        style={{ "--from": pct(startIdx), "--to": pct(endIdx) } as React.CSSProperties}
+      >
         <input
           type="range"
           min={0}
@@ -54,11 +61,6 @@ export default function CropControls({ times, crop, onChange }: Props) {
           onChange={(e) => setStart(Number(e.target.value))}
           aria-label="Start of the activity"
         />
-      </label>
-      <label>
-        <span>
-          End <b>{clock(timed[endIdx])}</b>
-        </span>
         <input
           type="range"
           min={0}
@@ -67,13 +69,17 @@ export default function CropControls({ times, crop, onChange }: Props) {
           onChange={(e) => setEnd(Number(e.target.value))}
           aria-label="End of the activity"
         />
-      </label>
-      {isCropped(crop) && <button onClick={() => onChange(NO_CROP)}>Don&rsquo;t crop</button>}
-      <span className={styles.cropInfo}>
-        {isCropped(crop)
-          ? `Keeping ${duration(timed[endIdx] - timed[startIdx])} of ${duration(timed[last] - timed[0])}. Everything before the start and after the end is cut off.`
-          : "Drag to cut off the start or end, e.g. if you forgot to stop recording."}
+      </div>
+      <span className={styles.cropTime}>
+        End <b>{clock(timed[endIdx])}</b>
       </span>
+      {isCropped(crop) && <button onClick={() => onChange(NO_CROP)}>Don&rsquo;t crop</button>}
+      {isCropped(crop) && (
+        <span className={styles.cropInfo}>
+          Keeping {duration(timed[endIdx] - timed[startIdx])} of {duration(timed[last] - timed[0])}. Everything before
+          the start and after the end is cut off.
+        </span>
+      )}
     </section>
   );
 }

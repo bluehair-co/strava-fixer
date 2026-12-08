@@ -259,3 +259,45 @@ export function straightenAllStops(points: TrackPoint[], settings: TidySettings 
   }
   return pts;
 }
+
+/** The result of tidying up: the straightened points, the stretches that changed, and the crop. */
+export interface Tidied {
+  points: TrackPoint[];
+  /** Point ranges (indexes) that were straightened. */
+  straightened: { from: number; to: number }[];
+  /** Point ranges of the idle time at the start and end (cut off by `crop`). */
+  idle: { from: number; to: number }[];
+  /** The crop that cuts off the idle time at the start and end. */
+  crop: Crop;
+}
+
+/**
+ * Tidies up in one go, as `straightenAllStops` does, and also says which
+ * stretches changed so they can be shown on the map. With `straightenStops`
+ * false (recorded points are locked) the points are left as they are.
+ */
+export function tidyUp(points: TrackPoint[], settings: TidySettings = DEFAULT_TIDY, straightenStops = true): Tidied {
+  const first = findStops(points, settings);
+  const idle: { from: number; to: number }[] = [];
+  if (first.idleStart !== null) idle.push({ from: 0, to: first.idleStart });
+  if (first.idleEnd !== null) idle.push({ from: first.idleEnd, to: points.length - 1 });
+  const straightened: { from: number; to: number }[] = [];
+  let pts = points;
+  if (straightenStops) {
+    for (let round = 0; round < 5; round++) {
+      const todo = findStops(pts, settings).stops.filter((s) => !s.straightened);
+      if (todo.length === 0) break;
+      todo.forEach((s) => straightened.push({ from: s.from, to: s.to }));
+      pts = todo.reduce((acc, s) => straighten(acc, s.from, s.to), pts.slice());
+    }
+  }
+  // Stops straightened in a later round can overlap earlier ones: merge them.
+  straightened.sort((a, b) => a.from - b.from);
+  const merged: { from: number; to: number }[] = [];
+  for (const r of straightened) {
+    const prev = merged[merged.length - 1];
+    if (prev && r.from <= prev.to) prev.to = Math.max(prev.to, r.to);
+    else merged.push({ ...r });
+  }
+  return { points: pts, straightened: merged, idle, crop: first.crop };
+}

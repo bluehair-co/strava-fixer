@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { DEFAULT_TIDY, findStops, straightenAllStops, straightenStops } from "./stops";
+import { DEFAULT_TIDY, findStops, straightenAllStops, straightenStops, tidyUp } from "./stops";
 import { trackLength, type TrackPoint } from "./track";
 
 const T0 = Date.parse("2026-11-09T15:00:00Z");
@@ -145,5 +145,29 @@ describe("straightening all stops", () => {
     expect(findStops(fixed).stops.every((s) => s.straightened)).toBe(true);
     expect(fixed.map((p) => p.time)).toEqual(pts.map((p) => p.time));
     expect(trackLength(fixed)).toBeLessThan(trackLength(pts));
+  });
+});
+
+describe("tidying up in one go", () => {
+  const pts = ride([{ still: 60 }, { ride: 120 }, { still: 200 }, { ride: 60 }, { still: 90 }, { ride: 120 }, { still: 60 }], 20);
+
+  it("gives the same points as straightening all stops, and says what changed", () => {
+    const tidied = tidyUp(pts);
+    expect(tidied.points).toEqual(straightenAllStops(pts));
+    expect(tidied.crop).toEqual(findStops(pts).crop);
+    expect(tidied.straightened.length).toBeGreaterThanOrEqual(2);
+    expect(tidied.idle).toHaveLength(2);
+    // Every point that moved lies inside a stretch reported as straightened.
+    tidied.points.forEach((p, i) => {
+      if (p.lat === pts[i].lat && p.lon === pts[i].lon) return;
+      expect(tidied.straightened.some((r) => i >= r.from && i <= r.to)).toBe(true);
+    });
+  });
+
+  it("leaves the points alone when straightening is off (recorded points locked)", () => {
+    const tidied = tidyUp(pts, DEFAULT_TIDY, false);
+    expect(tidied.points).toBe(pts);
+    expect(tidied.straightened).toEqual([]);
+    expect(tidied.crop).toEqual(findStops(pts).crop);
   });
 });
