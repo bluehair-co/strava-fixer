@@ -54,7 +54,7 @@ export default function Editor({ incoming = null }: { incoming?: IncomingFile | 
   // The points as edited by hand (what Undo steps back through).
   const edited = history[history.length - 1];
   const tidied = useMemo(
-    () => (edited && deferredTidy.on ? tidyUp(edited, deferredTidy.settings, !locked) : null),
+    () => (edited && deferredTidy.on ? tidyUp(edited, deferredTidy.settings, deferredTidy.cleanStops && !locked) : null),
     [edited, deferredTidy, locked],
   );
   // The points shown on the map and downloaded: the hand edits, tidied up if that's on.
