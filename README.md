@@ -37,13 +37,19 @@ every other recorded value are kept exactly as they were.
      can't move them by mistake (you can still click to select them). Points
      you added can still be dragged, and **Straighten** only lines up added
      points. Click it again to unlock.
-   - **Crop**: drag the Start and End sliders above the map (or select a
+   - **Crop**: drag the two handles of the Crop slider above the map (or select a
      point and click **✂ Start here** / **✂ End here**) to cut off the
      beginning or end, e.g. if you forgot to stop recording. The cut-off
      part turns grey on the map, and the distance overview shows how much
      each end removed. Cropping removes whole samples; the ones kept stay
      as recorded, with distance counted from the new start. **Don't crop**
      undoes it.
+   - **Tidy up automatically**: switch it on to straighten the stops,
+     where the GPS wandered around while you stood still, and (with **Crop
+     to when you were moving**, on by default) cut off the standing still
+     at the start and end. Two sliders tune what counts as standing still,
+     and every change shows on the map straight away, with the changed
+     areas circled in blue. The **i** button explains how it works.
    - **Undo** and **Reset** take changes back.
 3. **Download fixed file.** The new total distance is shown above the map.
    Before downloading, the app checks that nothing but GPS positions,
@@ -68,7 +74,7 @@ died and a second one that carried on.
    elevation, heart rate, cadence, power, temperature), or **None** to leave
    it out. With "use the other files" ticked, moments the chosen file didn't
    record are filled in from the others.
-4. Optionally **crop** the result with the Start and End sliders to cut
+4. Optionally **crop** the result with the two handles of the Crop slider to cut
    off the beginning or end.
 5. **Download combined file**, delete the originals on Strava, and upload
    the new one.

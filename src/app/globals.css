@@ -40,3 +40,8 @@ a {
     color-scheme: dark;
   }
 }
+
+/* Map tiles in grey, so the blue original track and the orange fixed track stand out. */
+.grey-tiles {
+  filter: grayscale(1);
+}

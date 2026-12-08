@@ -481,23 +481,85 @@
   font-size: 0.9rem;
 }
 
-.crop label {
-  display: flex;
-  align-items: center;
-  gap: 0.5rem;
-  flex: 1 1 14rem;
+.cropTime {
+  white-space: nowrap;
   font-variant-numeric: tabular-nums;
 }
 
-.crop label span {
-  min-width: 7.5em;
-  white-space: nowrap;
+/* One slider with two handles: two range inputs stacked on one track. */
+.rangeTrack {
+  --thumb: 16px;
+  position: relative;
+  flex: 1 1 14rem;
+  min-width: 8rem;
+  height: var(--thumb);
 }
 
-.crop input[type="range"] {
-  flex: 1;
-  min-width: 6rem;
-  accent-color: #fc4c02;
+.rangeTrack::before {
+  content: "";
+  position: absolute;
+  left: calc(var(--thumb) / 2);
+  right: calc(var(--thumb) / 2);
+  top: 50%;
+  height: 4px;
+  margin-top: -2px;
+  border-radius: 2px;
+  background: linear-gradient(
+    to right,
+    #ccc var(--from),
+    #fc4c02 var(--from),
+    #fc4c02 var(--to),
+    #ccc var(--to)
+  );
+}
+
+.rangeTrack input[type="range"] {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  background: none;
+  pointer-events: none;
+  appearance: none;
+  -webkit-appearance: none;
+}
+
+.rangeTrack input[type="range"]::-webkit-slider-runnable-track {
+  background: none;
+  height: var(--thumb);
+}
+
+.rangeTrack input[type="range"]::-moz-range-track {
+  background: none;
+}
+
+.rangeTrack input[type="range"]::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: var(--thumb);
+  height: var(--thumb);
+  border-radius: 50%;
+  background: #fff;
+  border: 2px solid #fc4c02;
+  cursor: ew-resize;
+  pointer-events: auto;
+}
+
+.rangeTrack input[type="range"]::-moz-range-thumb {
+  box-sizing: border-box;
+  width: var(--thumb);
+  height: var(--thumb);
+  border-radius: 50%;
+  background: #fff;
+  border: 2px solid #fc4c02;
+  cursor: ew-resize;
+  pointer-events: auto;
+}
+
+.rangeTrack input[type="range"]:focus-visible::-webkit-slider-thumb {
+  outline: 2px solid #1a73e8;
+  outline-offset: 1px;
 }
 
 .crop button {
@@ -523,12 +585,79 @@
   font-size: 0.9rem;
 }
 
-.tidy summary {
+.tidyHeader {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.4rem 1rem;
+}
+
+.tidy > * + * {
+  margin-top: 0.5rem;
+}
+
+/* An on/off switch made from a checkbox. */
+.switch {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
   cursor: pointer;
 }
 
-.tidy > details > * + * {
-  margin-top: 0.5rem;
+.switch input {
+  appearance: none;
+  -webkit-appearance: none;
+  position: relative;
+  width: 2.1rem;
+  height: 1.2rem;
+  margin: 0;
+  border-radius: 1rem;
+  background: #c4c4c4;
+  cursor: pointer;
+  transition: background 0.15s;
+}
+
+.switch input::after {
+  content: "";
+  position: absolute;
+  top: 0.15rem;
+  left: 0.15rem;
+  width: 0.9rem;
+  height: 0.9rem;
+  border-radius: 50%;
+  background: #fff;
+  transition: transform 0.15s;
+}
+
+.switch input:checked {
+  background: #fc4c02;
+}
+
+.switch input:checked::after {
+  transform: translateX(0.9rem);
+}
+
+.switch input:focus-visible {
+  outline: 2px solid #1a73e8;
+  outline-offset: 2px;
+}
+
+.infoButton {
+  width: 1.4rem;
+  height: 1.4rem;
+  padding: 0;
+  border: 1px solid #c4c4c4;
+  border-radius: 50%;
+  background: #fff;
+  color: #555;
+  font: italic 600 0.8rem/1 Georgia, serif;
+  cursor: pointer;
+}
+
+.infoButton[aria-expanded="true"] {
+  background: #1a73e8;
+  border-color: #1a73e8;
+  color: #fff;
 }
 
 .tidySliders {
