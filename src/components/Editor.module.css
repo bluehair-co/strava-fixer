@@ -663,7 +663,7 @@
 .tidySliders {
   display: flex;
   flex-wrap: wrap;
-  align-items: center;
+  align-items: flex-end;
   gap: 0.4rem 1rem;
 }
 
@@ -673,6 +673,19 @@
   gap: 0.5rem;
   flex: 1 1 16rem;
   font-variant-numeric: tabular-nums;
+}
+
+/* Slider labels sit above their slider. */
+.tidySliders label:not(.switch) {
+  flex-direction: column;
+  align-items: stretch;
+  gap: 0.2rem;
+}
+
+.tidySliders label:not(.switch) input[type="range"] {
+  flex: none;
+  width: 100%;
+  margin: 0;
 }
 
 .tidySliders input[type="range"] {
