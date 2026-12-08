@@ -9,10 +9,12 @@ export interface TidyState {
   on: boolean;
   /** Crop off the standing still at the start and end. */
   cropToMoving: boolean;
+  /** Straighten the stops, where the GPS wandered around while you stood still. */
+  cleanStops: boolean;
   settings: TidySettings;
 }
 
-export const TIDY_OFF: TidyState = { on: false, cropToMoving: true, settings: DEFAULT_TIDY };
+export const TIDY_OFF: TidyState = { on: false, cropToMoving: true, cleanStops: true, settings: DEFAULT_TIDY };
 
 interface Props {
   tidy: TidyState;
@@ -66,8 +68,8 @@ export default function AutoTidy({ tidy, onChange, locked }: Props) {
       {showInfo && (
         <p className={styles.hint}>
           When you stand still, GPS keeps wandering around and adds distance you never rode. This finds those moments
-          from the GPS positions and their times. Each stop is straightened: its points move onto a straight line from
-          where the stop began to where it ended. &ldquo;Crop to when you were moving&rdquo; cuts off the standing still
+          from the GPS positions and their times. &ldquo;Clean random points on stops&rdquo; straightens each stop: its
+          points move onto a straight line from where the stop began to where it ended. &ldquo;Crop to when you were moving&rdquo; cuts off the standing still
           before you set off and after you arrived. Nothing else in the file changes. The changed areas are circled in
           green on the map. Tune the sliders if it finds too much or too little.
         </p>
@@ -82,6 +84,15 @@ export default function AutoTidy({ tidy, onChange, locked }: Props) {
               onChange={(e) => onChange({ ...tidy, cropToMoving: e.target.checked })}
             />
             <span>Crop to when you were moving</span>
+          </label>
+          <label className={styles.switch}>
+            <input
+              type="checkbox"
+              role="switch"
+              checked={tidy.cleanStops}
+              onChange={(e) => onChange({ ...tidy, cleanStops: e.target.checked })}
+            />
+            <span>Clean random points on stops</span>
           </label>
           <label>
             <span>
@@ -107,7 +118,7 @@ export default function AutoTidy({ tidy, onChange, locked }: Props) {
           </button>
         </div>
       )}
-      {tidy.on && locked && (
+      {tidy.on && tidy.cleanStops && locked && (
         <p className={styles.cropInfo}>Recorded points are locked, so stops aren&rsquo;t straightened.</p>
       )}
     </section>

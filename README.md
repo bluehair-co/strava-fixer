@@ -44,9 +44,10 @@ every other recorded value are kept exactly as they were.
      each end removed. Cropping removes whole samples; the ones kept stay
      as recorded, with distance counted from the new start. **Don't crop**
      undoes it.
-   - **Tidy up automatically**: switch it on to straighten the stops,
-     where the GPS wandered around while you stood still, and (with **Crop
-     to when you were moving**, on by default) cut off the standing still
+   - **Tidy up automatically**: switch it on, then choose with two
+     switches (both on by default): **Clean random points on stops**
+     straightens the stops, where the GPS wandered around while you stood
+     still, and **Crop to when you were moving** cuts off the standing still
      at the start and end. Two sliders tune what counts as standing still,
      and every change shows on the map straight away, with the changed
      areas circled in green. The **i** button explains how it works.
